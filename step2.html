@@ -1319,17 +1319,10 @@ function showResult() {
   const mindText = results[q3Answer] || '';
   document.getElementById('result-mind').textContent = mindText;
 
-  // GAS送信
-  sendToGAS(q1Answer, q2Answer, q3Answer);
+  // 答えの中身は、どこにも送らない（2026-12-22）
 
   goTo('screen-result');
-}
-
-// ── GAS送信 ──
-function sendToGAS(q1, q2, q3) {
-  const GAS_URL = 'https://script.google.com/macros/s/AKfycbzf74GxE_smsfaKLZUVJHJheiZifzgxee2iS0rILNps33SvEgBaKcqVe4D9vnsJXKz4/exec';
-  const params = new URLSearchParams({ q1, q2, q3 });
-  new Image().src = `${GAS_URL}?${params}`;
+  try{ if (window.bridgeReach) window.bridgeReach(); }catch(e){}
 }
 
 // ── Restart ──
@@ -1341,7 +1334,7 @@ function restartDiagnosis() {
 }
 
 </script>
-<!-- bridge 導線計測 v2.7 / gas_32_track.gs へ送る。Cookieなし・個人情報なし・失敗しても画面は止まらない（v2.6：経路 story と 話 ep を追加・指示35）（v2.7：?src=test を経路「test」として数え分ける・指示40） -->
+<!-- bridge 導線計測 v2.9 / gas_32_track.gs へ送る。Cookieなし・個人情報なし・失敗しても画面は止まらない（v2.6：経路 story と 話 ep を追加・指示35）（v2.7：?src=test を経路「test」として数え分ける・指示40）（v2.9：結果が出たとき「最後まで行った」を1回だけ送る。答えの中身は送らない） -->
 <script>
 (function(){
   var EXEC = 'https://script.google.com/macros/s/AKfycbxBv2a450pD_4AqkjQgt2dwyST-xzV5Anq69es8MFdb_ZRB94M74NuemP36KD0QKX95/exec';
@@ -1399,6 +1392,16 @@ function restartDiagnosis() {
     var vk = 'bridge_v_' + PAGE;
     if(!sessionStorage.getItem(vk)){ sessionStorage.setItem(vk, '1'); send('view'); }
   }catch(e){ send('view'); }
+
+  // 最後まで行った（同じ訪問の中で1回だけ・答えの中身は送らない）
+  var reached = false;
+  window.bridgeReach = function(){
+    if(reached) return;
+    var rk = 'bridge_r_' + PAGE;
+    try{ if(sessionStorage.getItem(rk)) return; sessionStorage.setItem(rk, '1'); }catch(e){}
+    reached = true;
+    send('reach');
+  };
 
   function dest(h){
     h = String(h || '').toLowerCase();
