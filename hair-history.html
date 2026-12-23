@@ -241,7 +241,7 @@ strong{font-weight:500;color:var(--accent);}
     <div class="card promise">
       <div class="pt" data-i="pr1">選んだことも、写真も、<br>どこにも送られません。</div>
       <ul>
-        <li data-i="pr2">あなたの答えも写真も、この画面の外には出ません。閉じたら消えます。数えているのは、ページが開かれた回数だけです。</li>
+        <li data-i="pr2">あなたの答えも写真も、この画面の外には出ません。閉じたら消えます。数えているのは、ページが開かれた回数と、リンクが押された回数だけです。</li>
       </ul>
     </div>
   </section>
@@ -439,7 +439,7 @@ h1:'Your hair ends —<br><span class="aw">what month were they born?</span>',
 lead1:'Hair grows about 1 cm a month.<br>Every strand is a little different,<br>so we work with a rough figure.',
 lead2:'From there, we go back through the past to today —<br>and then look ahead to the hair to come.',
 pr1:'Nothing you choose, and no photo,<br>is sent anywhere.',
-pr2:'Your answers stay on this screen. Close the page and they are gone. The only thing counted is how many times the page has been opened.',
+pr2:'Your answers stay on this screen. Close the page and they are gone. The only things counted are how many times the page has been opened and how many times a link has been tapped.',
 ch1:'Where does your hair fall<br>when you let it go?',
 ch2:'Take one strand from the longest part<br>and bring it over the front of your shoulder.<br>Don\u2019t pull — just let it fall where it falls.',
 ch3:'Texture',
@@ -999,7 +999,6 @@ window.setLang = function(l){
 };
 document.getElementById('langBtn').onclick = function(){
   window.setLang(LANG==='en' ? 'ja' : 'en');
-  if (window.__hhSend) window.__hhSend('tap', LANG==='en' ? 'lang-en' : 'lang-ja');
 };
 
 window.reset_ = function(){
