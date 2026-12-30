@@ -567,6 +567,11 @@
     z-index: 1;
   }
 
+  /* 2026-12-30 候補：入口の近道と、結果をそのまま渡すボタン */
+  .top-quick { font-family: var(--font-serif); font-size: 14px; letter-spacing: 0.08em; color: var(--ink-soft); margin: 0 0 28px; }
+  .top-quick a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-light); padding-bottom: 2px; margin-left: 6px; white-space: nowrap; }
+  .r-hand-btn { display: block; width: 100%; box-sizing: border-box; background: var(--accent); color: var(--bg); padding: 18px 8px; margin-top: 22px; font-family: var(--font-serif); font-size: 13.5px; font-weight: 500; letter-spacing: 0.06em; text-align: center; text-decoration: none; white-space: nowrap; }
+  .r-hand-done { font-size: 12.5px; line-height: 1.8; color: var(--ink-soft); margin: 12px 0 0; min-height: 1.8em; }
   .steps-section { margin-bottom: 16px; }
 
   .steps-label {
@@ -717,6 +722,8 @@
       気持ち、ありますか？
     </h1>
 
+    <p class="top-quick">全 8 問・約 3 分。<a href="#" onclick="startQuiz();return false;">診断をはじめる →</a></p>
+
     <div class="top-lead">
       <p>
         「なんとなく思っていたのと違う気がしたけど、<br>まあいいか」<br>
@@ -789,6 +796,18 @@
     <div class="taka-result-block">
       <span class="taka-result-label">bridge TAKA より</span>
       <p class="taka-result-text" id="r-taka"></p>
+    </div>
+
+    <div class="r-card" id="r-hand">
+      <div class="r-card-label">この結果を、そのまま渡す</div>
+      <div class="r-card-body">
+        うまく説明しなくて、大丈夫です。<br>
+        ボタンを押すと、結果がコピーされます。<br>
+        LINEに貼って、送るだけ。<br>
+        ご予約でなくても、かまいません。
+      </div>
+      <a id="r-hand-line" class="r-hand-btn" href="https://lin.ee/KR1qGTc" target="_blank" rel="noopener" data-track="line">結果をコピーして、LINEをひらく →</a>
+      <p id="r-hand-done" class="r-hand-done" aria-live="polite"></p>
     </div>
 
     <div class="r-card">
@@ -884,7 +903,7 @@ const questions = [
       { text: "「広がる」「パサつく」くらいしか<br>言葉が出てこない", hint: "悩みを言葉にするのが難しい", scores: { B:3 } },
       { text: "悩みはあるけれど、<br>原因の心当たりが複数あって絞れない", hint: "悩みが多すぎて整理できない", scores: { D:2, B:1 } },
       { text: "なりたいイメージはあるのに、<br>それを言葉にできない", hint: "感覚はあるが言語化できない", scores: { C:2, F:1 } },
-      { text: "自分の髪がどういう状態なのか、<br>そもそくよく分からない", hint: "現状把握ができていない", scores: { D:3 } },
+      { text: "自分の髪がどういう状態なのか、<br>そもそもよく分からない", hint: "現状把握ができていない", scores: { D:3 } },
     ]
   },
   {
@@ -1070,6 +1089,28 @@ function showResult() {
 
   // 答えの中身は、どこにも送らない（2026-12-22）
 }
+
+// 2026-12-30 候補：結果をコピーして LINE をひらく（コピーするのは、ご本人の端末の中だけ。どこにも送らない）
+(function(){
+  function txt(id){ var e=document.getElementById(id); return e ? String(e.innerText||e.textContent||'').replace(/\s*\n\s*/g,'').trim() : ''; }
+  function msg(){
+    return '言えていないこと診断の結果です。\n' + txt('result-type-name') + '\n' + txt('r-core-title') + '\n\n（気になっていることがあれば、ここに一言どうぞ。空のままでも大丈夫です。）';
+  }
+  function copy(t){
+    var ok=false;
+    try{ var ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,t.length); ok=document.execCommand('copy'); document.body.removeChild(ta); }catch(e){}
+    try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){},function(){}); ok=true; } }catch(e){}
+    return ok;
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    var b=document.getElementById('r-hand-line'), d=document.getElementById('r-hand-done');
+    if(!b||!d) return;
+    b.addEventListener('click', function(){
+      d.textContent = copy(msg()) ? 'コピーしました。LINEに貼って、送ってください。' : 'コピーできませんでした。LINEで「診断の結果」と一言だけ、送ってください。';
+    });
+  });
+  window.bridgeHandMsg = msg;
+})();
 
 function startQuiz() {
   currentQ = 0;
